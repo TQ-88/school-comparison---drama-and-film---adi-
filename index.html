@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Comparison — ADI | CMU · Emerson · Pace</title>
+<style>
+  :root {
+    --navy:    #0D2137;
+    --cmu:     #1B3A6B;
+    --mid:     #1F618D;
+    --emerson: #2E86C1;
+    --pace:    #5DADE2;
+    --light:   #D6EAF8;
+    --lighter: #EBF5FB;
+    --white:   #FFFFFF;
+    --text:    #1A1A2E;
+    --muted:   #5D6D7E;
+    --accent:  #F4D03F;
+    --radius:  8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f0f4f8;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--cmu) 60%, var(--mid) 100%);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .site-header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; position:relative; }
+  .site-header p  { font-size: 1rem; opacity: 0.85; margin-top: .4rem; position:relative; }
+  .school-pills { display:flex; gap:.6rem; justify-content:center; margin-top:1rem; flex-wrap:wrap; position:relative; }
+  .pill {
+    padding: .3rem .9rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: .4px;
+  }
+  .pill-cmu     { background: var(--cmu); border: 2px solid rgba(255,255,255,.3); }
+  .pill-emerson { background: var(--emerson); border: 2px solid rgba(255,255,255,.3); }
+  .pill-pace    { background: var(--pace); border: 2px solid rgba(255,255,255,.3); color: var(--navy); }
+
+  /* ── NAV TABS ── */
+  .tabs { display:flex; gap:0; background:var(--navy); border-bottom:3px solid var(--cmu); overflow-x:auto; }
+  .tab {
+    padding: .85rem 1.4rem;
+    font-size: .9rem;
+    font-weight: 600;
+    color: rgba(255,255,255,.65);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    transition: all .2s;
+    user-select: none;
+  }
+  .tab:hover   { color: #fff; background: rgba(255,255,255,.07); }
+  .tab.active  { color: var(--accent); border-bottom-color: var(--accent); background: rgba(255,255,255,.05); }
+
+  /* ── MAIN CONTENT ── */
+  .container { max-width: 1300px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* ── EXEC SUMMARY CARDS ── */
+  .summary-banner {
+    background: linear-gradient(135deg, var(--navy), var(--cmu));
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .summary-banner h2 { font-size: 1.3rem; margin-bottom: .5rem; }
+  .summary-banner p  { opacity: .88; font-size: .95rem; }
+
+  .how-to-box {
+    background: #fff;
+    border-radius: var(--radius);
+    border-left: 5px solid var(--emerson);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .how-to-box h3 { color: var(--mid); margin-bottom: .75rem; font-size: 1rem; }
+  .how-to-box ul { list-style: none; padding: 0; }
+  .how-to-box ul li {
+    padding: .3rem 0 .3rem 1.5rem;
+    position: relative;
+    font-size: .92rem;
+    border-bottom: 1px solid var(--lighter);
+  }
+  .how-to-box ul li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--emerson);
+    font-weight: 700;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .school-card {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+  }
+  .school-card-hdr {
+    padding: 1rem 1.25rem;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .school-card-hdr.cmu     { background: linear-gradient(90deg, var(--cmu), var(--mid)); }
+  .school-card-hdr.emerson { background: linear-gradient(90deg, var(--mid), var(--emerson)); }
+  .school-card-hdr.pace    { background: linear-gradient(90deg, var(--emerson), var(--pace)); color: var(--navy); }
+  .school-card-body { padding: 1rem 1.25rem; }
+  .stat-row { display:flex; justify-content:space-between; align-items:flex-start; padding:.4rem 0; border-bottom:1px solid var(--lighter); font-size:.88rem; gap:.5rem; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); flex: 0 0 45%; }
+  .stat-val   { font-weight: 600; color: var(--text); text-align:right; flex: 0 0 52%; }
+
+  .rec-banner {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    border-top: 4px solid var(--accent);
+  }
+  .rec-banner h3 { font-size: 1rem; color: var(--navy); margin-bottom:.5rem; }
+  .rec-banner p  { font-size: .93rem; color: var(--muted); }
+
+  /* ── COMPARISON TABLE ── */
+  .section-label {
+    background: var(--navy);
+    color: #fff;
+    padding: .55rem 1rem;
+    font-size: .88rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    margin-top: 1.5rem;
+    text-transform: uppercase;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+    margin-bottom: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+    background: #fff;
+  }
+  thead th {
+    padding: .75rem 1rem;
+    text-align: left;
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  thead th:nth-child(1) { background: var(--mid); min-width: 160px; }
+  thead th.th-cmu     { background: var(--cmu); min-width: 200px; }
+  thead th.th-emerson { background: var(--emerson); min-width: 200px; }
+  thead th.th-pace    { background: var(--pace); color: var(--navy); min-width: 200px; }
+
+  tbody tr:nth-child(even) td { background: var(--lighter); }
+  tbody tr:hover td            { background: var(--light); }
+  tbody td {
+    padding: .65rem 1rem;
+    vertical-align: top;
+    border-bottom: 1px solid #e8eef4;
+    line-height: 1.45;
+  }
+  tbody td:first-child {
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--lighter) !important;
+    min-width: 160px;
+  }
+  .sec-row td {
+    background: var(--navy) !important;
+    color: #fff !important;
+    font-weight: 700;
+    font-size: .82rem;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    padding: .5rem 1rem;
+  }
+
+  /* ── SCHEDULE TABLE ── */
+  .schedule-table tbody td:nth-child(2) { border-left: 3px solid var(--cmu); }
+  .schedule-table tbody td:nth-child(3) { border-left: 3px solid var(--emerson); }
+  .schedule-table tbody td:nth-child(4) { border-left: 3px solid var(--pace); }
+  .date-cell { font-weight:700; color: var(--navy); font-size:.9rem; white-space: nowrap; }
+
+  /* ── LEGEND BAR ── */
+  .legend-bar {
+    display:flex; gap:1rem; flex-wrap:wrap; align-items:center;
+    background:#fff; border-radius: var(--radius);
+    padding: .75rem 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 6px rgba(0,0,0,.06);
+    font-size: .85rem;
+  }
+  .legend-item { display:flex; align-items:center; gap:.4rem; }
+  .legend-dot  { width:14px; height:14px; border-radius:3px; flex-shrink:0; }
+  .legend-dot.cmu     { background: var(--cmu); }
+  .legend-dot.emerson { background: var(--emerson); }
+  .legend-dot.pace    { background: var(--pace); }
+
+  /* ── PATH BADGE ── */
+  .path-badge {
+    display: inline-block;
+    padding: .2rem .7rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    margin-right: .4rem;
+    vertical-align: middle;
+  }
+  .badge-drama { background: var(--light); color: var(--cmu); }
+  .badge-film  { background: #fef9e7; color: #9a7d0a; }
+
+  @media (max-width: 700px) {
+    .site-header h1 { font-size: 1.4rem; }
+    thead th { font-size: .78rem; padding: .5rem .6rem; }
+    tbody td  { font-size: .82rem; padding: .5rem .6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>🎓 School Comparison Guide</h1>
+  <p>Carnegie Mellon University &nbsp;·&nbsp; Emerson College &nbsp;·&nbsp; Pace University</p>
+  <div class="school-pills">
+    <span class="pill pill-cmu">🔵 Carnegie Mellon</span>
+    <span class="pill pill-emerson">🔷 Emerson College</span>
+    <span class="pill pill-pace">🩵 Pace University</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tab active" onclick="switchTab('summary',this)">📋 Executive Summary</div>
+  <div class="tab" onclick="switchTab('drama',this)">🎭 Drama Path</div>
+  <div class="tab" onclick="switchTab('film',this)">🎬 Film Path</div>
+  <div class="tab" onclick="switchTab('schedule',this)">📅 Admitted Events</div>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════ EXECUTIVE SUMMARY ═══════════════════════════ -->
+<div id="tab-summary" class="tab-content active">
+
+  <div class="summary-banner">
+    <h2>Executive Summary</h2>
+    <p>This guide compares three outstanding performing-arts schools across <strong>two distinct paths</strong>: the <span class="path-badge badge-drama">🎭 Drama</span> path and the <span class="path-badge badge-film">🎬 Film / Virtual Production</span> path. Use the tabs above to explore each area in depth.</p>
+  </div>
+
+  <div class="how-to-box">
+    <h3>📖 How to Use This Guide</h3>
+    <ul>
+      <li><strong>Executive Summary</strong> — Quick stats, color key, and overall recommendations (you are here).</li>
+      <li><strong>Drama Path</strong> — Side-by-side comparison for students interested in theater, dramatic performance, and stage production.</li>
+      <li><strong>Film Path</strong> — Side-by-side comparison for students pursuing film production, digital cinema, and cutting-edge virtual/projection design.</li>
+      <li><strong>Admitted Events</strong> — All upcoming in-person visit days, virtual sessions, dates, and direct registration links for April 2026.</li>
+      <li>Each column is color-coded: <strong style="color:var(--cmu)">Navy = CMU</strong>, <strong style="color:var(--emerson)">Blue = Emerson</strong>, <strong style="color:var(--pace)">Light blue = Pace</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="legend-bar">
+    <strong style="color:var(--navy)">Color Legend:</strong>
+    <div class="legend-item"><div class="legend-dot cmu"></div> Carnegie Mellon (Pittsburgh, PA)</div>
+    <div class="legend-item"><div class="legend-dot emerson"></div> Emerson College (Boston, MA)</div>
+    <div class="legend-item"><div class="legend-dot pace"></div> Pace University (New York City, NY)</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="school-card">
+      <div class="school-card-hdr cmu">🔵 Carnegie Mellon University</div>
+      <div class="school-card-body">
+        <div class="stat-row"><span class="stat-label">Acceptance Rate</span><span class="stat-val">~11% (Very Selective)</span></div>
+        <div class="stat-row"><span class="stat-label">Annual Tuition</span><span class="stat-val">~$63,829</span></div>
+        <div class="stat-row"><span class="stat-label">Drama Enrollment</span><span class="stat-val">~200 undergrads</span></div>
+        <div class="stat-row"><span class="stat-label">Student-Faculty</span><span class="stat-val">Small conservatory classes</span></div>
+        <div class="stat-row"><span class="stat-label">Niche Film Rank</span><span class="stat-val">#14 Nationally (A+)</span></div>
+        <div class="stat-row"><span class="stat-label">Job Outcomes</span><span class="stat-val">93–95% within 6 months</span></div>
+        <div class="stat-row"><span class="stat-label">Location</span><span class="stat-val">Pittsburgh, PA</span></div>
+        <div class="stat-row"><span class="stat-label">Best For</span><span class="stat-val">Elite conservatory training; Volume Stage VFX</span></div>
+      </div>
+    </div>
+    <div class="school-card">
+      <div class="school-card-hdr emerson">🔷 Emerson College</div>
+      <div class="school-card-body">
+        <div class="stat-row"><span class="stat-label">Acceptance Rate</span><span class="stat-val">~40–45% (Moderate)</span></div>
+        <div class="stat-row"><span class="stat-label">Annual Tuition</span><span class="stat-val">~$53,824</span></div>
+        <div class="stat-row"><span class="stat-label">Undergrad Enrollment</span><span class="stat-val">~4,900 college-wide</span></div>
+        <div class="stat-row"><span class="stat-label">Student-Faculty</span><span class="stat-val">15:1</span></div>
+        <div class="stat-row"><span class="stat-label">Niche Film Rank</span><span class="stat-val">#26 Nationally (B)</span></div>
+        <div class="stat-row"><span class="stat-label">Job Outcomes</span><span class="stat-val">90%+ first-destination success</span></div>
+        <div class="stat-row"><span class="stat-label">Location</span><span class="stat-val">Boston, MA</span></div>
+        <div class="stat-row"><span class="stat-label">Best For</span><span class="stat-val">Film Festival reels; "Emerson Mafia" network</span></div>
+      </div>
+    </div>
+    <div class="school-card">
+      <div class="school-card-hdr pace">🩵 Pace University</div>
+      <div class="school-card-body">
+        <div class="stat-row"><span class="stat-label">Acceptance Rate</span><span class="stat-val">~77–80% (Accessible)</span></div>
+        <div class="stat-row"><span class="stat-label">Annual Tuition</span><span class="stat-val">~$58,924</span></div>
+        <div class="stat-row"><span class="stat-label">Undergrad Enrollment</span><span class="stat-val">~8,176 (NYC campus)</span></div>
+        <div class="stat-row"><span class="stat-label">Student-Faculty</span><span class="stat-val">~14–15:1</span></div>
+        <div class="stat-row"><span class="stat-label">Niche Film Rank</span><span class="stat-val">Not top 25 (B−)</span></div>
+        <div class="stat-row"><span class="stat-label">Job Outcomes</span><span class="stat-val">93% employed/grad school</span></div>
+        <div class="stat-row"><span class="stat-label">Location</span><span class="stat-val">New York City, NY</span></div>
+        <div class="stat-row"><span class="stat-label">Best For</span><span class="stat-val">NYC internship access from day one</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-banner">
+    <h3>🎭 Drama Path — Overall Recommendation</h3>
+    <p>CMU leads with elite conservatory training, small classes (10:1), and 95%+ placement. Emerson offers strong Boston industry access and the celebrated "Emerson Mafia" alumni network. Pace provides NYC immersion and practical hands-on experience from day one — the most accessible of the three.</p>
+  </div>
+  <div class="rec-banner" style="border-top-color: var(--emerson);">
+    <h3>🎬 Film / Virtual Production Path — Overall Recommendation</h3>
+    <p>CMU is the top choice for Mandalorian-style projection design mastery — its dedicated Volume Stage (LED walls) and conservatory rigor (#14 Niche, 95% placement) directly evolve drama-to-film skills into elite virtual production roles at Disney and Paramount. Emerson excels for creative experimentation with VR/AR labs and the annual Film Festival. Pace offers the fastest NYC industry entry with Tribeca and HBO internship access from day one.</p>
+  </div>
+
+</div><!-- end summary -->
+
+<!-- ═══════════════════════════════════ DRAMA PATH ═══════════════════════════════════ -->
+<div id="tab-drama" class="tab-content">
+
+  <div class="summary-banner" style="background: linear-gradient(135deg, var(--cmu), var(--emerson));">
+    <h2>🎭 Drama Path</h2>
+    <p>Comparison for students pursuing theater, dramatic performance, stage production, and technical theater studies. Two clear paths exist: the conservatory model (CMU) vs. the flexible arts college model (Emerson/Pace).</p>
+  </div>
+
+  <div class="legend-bar">
+    <div class="legend-item"><div class="legend-dot cmu"></div> Carnegie Mellon — Navy</div>
+    <div class="legend-item"><div class="legend-dot emerson"></div> Emerson — Medium Blue</div>
+    <div class="legend-item"><div class="legend-dot pace"></div> Pace — Light Blue</div>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th class="th-cmu">Carnegie Mellon University</th>
+        <th class="th-emerson">Emerson College</th>
+        <th class="th-pace">Pace University</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="sec-row"><td colspan="4">General Information</td></tr>
+      <tr><td>Acceptance Rate</td><td>~11% (Very Selective)</td><td>~40–45% (Moderately Selective)</td><td>~77–80% (Least Selective)</td></tr>
+      <tr><td>Approx. Tuition / Year</td><td>~$63,829 (plus fees, housing)</td><td>~$53,824 (tuition & fees; room/board extra)</td><td>~$58,924 per year (undergraduate)</td></tr>
+      <tr><td>Undergraduate Size</td><td>School of Drama: ~200 undergrads<br>CMU overall: ~7,377 undergrads</td><td>College-wide: ~4,900 undergrads</td><td>NYC campus: ~8,176 undergrads</td></tr>
+      <tr><td>Student-Faculty Ratio</td><td>Small conservatory-style classes</td><td>15:1</td><td>~14–15:1</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Internship & Career Outcomes</td></tr>
+      <tr><td>Internship Strength</td><td>Strong; embeds students quickly in production work with strong industry ties</td><td>Very strong Boston industry access; arts internships and career-services support</td><td>Strong NYC access; emphasizes internships with unions and professional organizations</td></tr>
+      <tr><td>Job Outcomes</td><td>93% employed or in grad school within 6 months; directing and technical-production roles</td><td>Strong alumni network; graduates enter theater, media, and arts</td><td>NYC location and industry partnerships help students secure professional opportunities while enrolled</td></tr>
+
+      <tr class="sec-row"><td colspan="4">First-Year Experience</td></tr>
+      <tr><td>First-Year Immersion</td><td>Very early; production students cast into real shows and technical roles almost immediately</td><td>Quick entry into production-oriented majors: Theatrical Design & Production, Stage Management</td><td>Early professional experience; many students begin working in NYC productions while enrolled</td></tr>
+      <tr><td>Dual-Major / Flexibility</td><td>Strong; allows additional majors, dual degrees, minors incl. business/economics; BXA programs combine arts with science, humanities, or CS</td><td>Fairly flexible for combining theater with other fields; 40+ minors available</td><td>Very flexible; many cross-discipline options available; explicit Arts & Entertainment Management minor</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Student Support</td></tr>
+      <tr><td>Academic Tutoring</td><td>Student Academic Success Center: individual/group tutoring, project consulting, language support</td><td>Peer-tutoring programs in some departments plus general academic support</td><td>Free tutoring in person and online for many subjects; drop-in and flexible options</td></tr>
+      <tr><td>Peer Groups / Communities</td><td>RAs and Housefellows build relationships; emphasis on "relationships first" over the year</td><td>Learning Communities in residence halls connect students with shared interests</td><td>First Year Interest Groups (FIGs): themed groups with activities and faculty sponsors</td></tr>
+      <tr><td>First-Year Housing</td><td>Residence halls with RAs and professional Housefellows</td><td>Required on-campus for 6 semesters; well-integrated into Boston</td><td>Residential communities with FIGs and Residential Life staff</td></tr>
+      <tr><td>RA / Residential Life</td><td>Each floor has RA + professional Housefellow who mentors and advocates</td><td>RAs supervise halls; off-campus support office available</td><td>Full Residential Life staff and RAs on both NYC and Westchester campuses</td></tr>
+      <tr><td>Ease of Adjustment</td><td>Emphasizes pushing outside comfort zones; building relationships over several months</td><td>Boston location and required housing help students feel grounded quickly</td><td>Strong network of services plus clubs/orgs to keep students engaged</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Minors Available</td></tr>
+      <tr><td>Notable Minors for Drama Students</td><td>Business Administration (Tepper), Economics, Statistics, Computer Science, Psychology, Creative Writing, Music; BXA intercollege degrees formally combine arts with science/humanities/CS</td><td>Marketing Communication, Journalism, Media Studies, Business of Creative Enterprises, Film/TV Production, Comedy Studies, Publishing & Writing, Interdisciplinary Studies (40+ minors)</td><td>Arts & Entertainment Management (Lubin Business School — explicitly for performing arts students), Communication Studies, Pre-Law, Entrepreneurship, Business Studies, Marketing</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Orientation & First Day of School</td></tr>
+      <tr><td>Fall 2025</td><td>Orientation: Aug 17–22, 2025<br>First day of classes: Aug 25, 2025</td><td>Pre-Orientation Move-In: Aug 24, 2025<br>Programs: Aug 24–26, 2025<br>First day: early September 2025</td><td>New Student Orientation (NYC): July 30–31, 2025<br>Virtual option + in-person follow-up Aug 29<br>First day of classes: Aug 29, 2025</td></tr>
+      <tr><td>Fall 2026</td><td>Move-In: Aug 15, 2026<br>Orientation: Aug 15–23, 2026<br>First day: late August 2026</td><td>First day of classes: September 2, 2026</td><td>Check pace.edu/admission for updated 2026 dates</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Admitted Student Events</td></tr>
+      <tr><td>In-Person Events</td><td>Turn Tartan Days — In-person visit days, March & April, Pittsburgh campus. Drama-specific programming on select days.<br><em>Register: admission.cmu.edu/admitted</em></td><td>Picture Yourself at Emerson — Large on-campus events</td><td>PaceBound — NYC Campus: Apr 11, 2026; Westchester: Apr 12, 2026. Special welcome + masterclasses for Performing Arts students</td></tr>
+      <tr><td>Virtual Events</td><td>Virtual Turn Tartan Days: virtual info sessions, live campus tours, chats with current students</td><td>Virtual events & video tours at admitted.emerson.edu. Day-in-the-life videos, Instagram/YouTube content</td><td>Virtual PaceBound: Feb 18, Mar 12, Apr 8, Apr 21, 2026 (all 6 PM)<br>"How Pace Supports Students with Learning Differences": Mar 5, 2026</td></tr>
+      <tr><td>Contact</td><td>admission@andrew.cmu.edu<br>412-268-2082<br>drama.cmu.edu/admission<br>@lifeatcmu</td><td>pa_artisticreview@emerson.edu<br>617-824-8780<br>admission@emerson.edu<br>617-824-8600</td><td>performingarts@pace.edu<br>admission@pace.edu<br>212-346-1323</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Program Strengths & Ratings</td></tr>
+      <tr><td>Key Strengths</td><td>Intensive conservatory training; portfolio-driven with real sets; small class sizes</td><td>Hands-on from day one; strong alumni network; Boston creative scene</td><td>NYC internships (Tribeca, HBO); practical skills; fast-paced industry access</td></tr>
+      <tr><td>Notable Outcomes</td><td>95%+ first-year outcomes; alumni at Disney, Fox, Paramount; #14 Niche nationally</td><td>90%+ first-destination success; Oscar winners in alumni; WHDH-TV, Nexstar</td><td>93% employed/grad school; Netflix roles; strong NYC-based career launch</td></tr>
+      <tr><td>Student Review</td><td><em>"Insanely rigorous program — learned pro cinematography year one; worth every late night."</em></td><td><em>"Annual film festival builds your reel; alumni network is unreal."</em></td><td><em>"NYC internships everywhere, classes practical but fast-paced."</em></td></tr>
+      <tr><td>Teacher Support</td><td>Small conservatory classes (10:1 ratio); industry professionals mentor daily on sets</td><td>Faculty from Sundance guide personal projects; 12:1 ratio</td><td>Industry pros teach; accessible office hours; NYC networking focus</td></tr>
+      <tr><td>First-Year Program Support</td><td>Pre-orientation portfolio workshops, peer mentors, Drama Freshman Seminar; guaranteed production roles</td><td>New Student Orientation with film labs, peer advising, first-year production course; club funding</td><td>First-Year Success Series, academic advising, NYC immersion trips; film club access day one</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div><!-- end drama -->
+
+<!-- ═══════════════════════════════════ FILM PATH ════════════════════════════════════ -->
+<div id="tab-film" class="tab-content">
+
+  <div class="summary-banner" style="background: linear-gradient(135deg, #0D2137, #1F618D, #2E86C1);">
+    <h2>🎬 Film Path <span class="path-badge badge-film" style="font-size:.85rem">incl. Virtual Production & Projection Design</span></h2>
+    <p>Comparison for students pursuing film, digital cinema, screenwriting, editing, and cutting-edge virtual/LED wall production (Mandalorian-style StageCraft). CMU leads technically; Emerson leads creatively; Pace leads in NYC industry access.</p>
+  </div>
+
+  <div class="legend-bar">
+    <div class="legend-item"><div class="legend-dot cmu"></div> Carnegie Mellon — Navy</div>
+    <div class="legend-item"><div class="legend-dot pace"></div> Pace — Light Blue (column 3 here)</div>
+    <div class="legend-item"><div class="legend-dot emerson"></div> Emerson — Medium Blue (column 4 here)</div>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th class="th-cmu">Carnegie Mellon (School of Drama)</th>
+        <th class="th-pace">Pace University (Digital Cinema / Film)</th>
+        <th class="th-emerson">Emerson College (Media Arts Production)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="sec-row"><td colspan="4">Program Overview</td></tr>
+      <tr><td>Key Strengths</td><td>Intensive conservatory-style training in production, directing, cinematography; portfolio-driven with real sets</td><td>NYC location for internships (Tribeca, HBO); practical skills in screenwriting, editing, post-production</td><td>Hands-on from cinematography to animation/VR; Emerson Film Festival; "Emerson Mafia" alumni network</td></tr>
+      <tr><td>Selectivity</td><td>~12% acceptance; portfolio and auditions/pre-screens required</td><td>~80% acceptance; hands-on from day one; industry faculty</td><td>~39–45% overall; portfolio key for film (~65%); moderately selective</td></tr>
+      <tr><td>Niche Film Rating</td><td>#14 nationally for Film/Photography; A+, 3.7/5 (1,503 reviews)</td><td>Not top 25; B−, 3.6/5 (2,300+ reviews)</td><td>#26 nationally for Film/Photography; B, 3.5/5 (1,183 reviews)</td></tr>
+      <tr><td>Student Review</td><td><em>"Insanely rigorous — learned pro cinematography year one."</em></td><td><em>"NYC internships everywhere, fast-paced."</em></td><td><em>"Annual festival builds your reel; alumni network is unreal."</em></td></tr>
+
+      <tr class="sec-row"><td colspan="4">Career Outcomes</td></tr>
+      <tr><td>Outcomes</td><td>90%+ employed within 6 months; film alumni at Disney, Fox; top salaries</td><td>93% employed/grad school within 6–12 months; roles at Netflix; 80% film-specific</td><td>90%+ first-destination success; alumni at Disney, NBCUniversal; Oscar winners</td></tr>
+      <tr><td>Job Placement</td><td>95%+ overall first-year outcomes; CPDC placements at Paramount, Universal</td><td>Strong NYC ties yield quick gigs; exceeds national media hires</td><td>Immediate jobs via alumni; top employers: WHDH-TV, Nexstar</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Faculty & Support</td></tr>
+      <tr><td>Teacher Support</td><td>Small conservatory classes (10:1 ratio); industry professionals mentor daily on sets</td><td>Industry pros teach; accessible office hours; NYC networking focus</td><td>12:1 ratio; faculty from Sundance guide personal projects</td></tr>
+      <tr><td>First-Year Support</td><td>Pre-orientation portfolio workshops, peer mentors, Drama Freshman Seminar; guaranteed production roles</td><td>First-Year Success Series, academic advising, NYC immersion trips; film club access day one</td><td>New Student Orientation with film labs, peer advising, first-year production course; club funding</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Virtual Production & Projection Design</td></tr>
+      <tr><td>Projection Design Access</td><td>Advanced Motion Capture/VR labs; StageCraft-like virtual production courses; integrates with cinematography training for Mandalorian-style tech</td><td>Emerging media electives; NYC access to ILM/LED wall studios via internships; practical post-production focus</td><td>Virtual production studios, AR/VR labs; Film Festival showcases projection art; animation crossover for LED content creation</td></tr>
+      <tr><td>Virtual Production Facilities</td><td>Dedicated Volume Stage (LED walls); integrates drama-to-film shift via tech-heavy production tracks</td><td>Partnerships with NYC VFX firms; hands-on editing bays for real-time compositing</td><td>Cutting-edge LED walls in Media Arts; first-year access for experimental projection projects</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Spy Hop Alignment</td></tr>
+      <tr><td>Spy Hop Fit</td><td>Certifications/portfolio boost applications; alumni networks value practical experience</td><td>NYC access complements Spy Hop crews; easier entry for building reels</td><td>Spy Hop reels align with production focus; virtual production labs enhance apprenticeships</td></tr>
+
+      <tr class="sec-row"><td colspan="4">Recommended Paths</td></tr>
+      <tr><td>Film Path Recommendation</td>
+        <td><strong>BEST FOR:</strong> Elite conservatory training. Structured mentorship (portfolio workshops, peer mentors, Drama Seminar) and small classes (10:1) lead to top placements at Disney/Paramount (95%+ outcomes, #14 Niche).</td>
+        <td><strong>BEST FOR:</strong> Fastest NYC industry entry. Jump into Tribeca/HBO internships from day one; strong job ties (93% employed, Netflix roles) suit fast-paced reel-building.</td>
+        <td><strong>BEST FOR:</strong> Creative experimentation and network. Annual Film Festival, hands-on labs, and the Emerson Mafia alumni network (Oscar winners, 90%+ success, #26 Niche) plus Sundance faculty.</td>
+      </tr>
+      <tr><td>Projection Design Recommendation</td>
+        <td><strong>TOP PICK:</strong> Mandalorian-style projection mastery. Volume Stage and conservatory rigor (#14 Niche, 95% placement) directly evolve drama-to-film skills into elite virtual production roles.</td>
+        <td>Strong for quick VFX industry entry via NYC; Tribeca/HBO internships; practical classes suit reel-building (93% employed).</td>
+        <td>Hands-on labs and Film Festival build festival reels; Emerson Mafia network plus Sundance faculty support projection-focused creative growth.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div><!-- end film -->
+
+<!-- ═══════════════════════════════════ ADMITTED EVENTS ══════════════════════════════ -->
+<div id="tab-schedule" class="tab-content">
+
+  <div class="summary-banner" style="background: linear-gradient(135deg, #0D2137, #1B3A6B);">
+    <h2>📅 Admitted Student Events — April 2026</h2>
+    <p>All upcoming in-person visit days, virtual sessions, and registration links. Events are listed chronologically. Remote-friendly options marked with ☁️.</p>
+  </div>
+
+  <div class="table-wrap">
+  <table class="schedule-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th class="th-cmu">Carnegie Mellon (School of Drama)</th>
+        <th class="th-emerson">Emerson College (Performing Arts)</th>
+        <th class="th-pace">Pace University (Sands College)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="date-cell">April 11</td>
+        <td><strong>Turn Tartan Visit Day</strong><br>In-person sessions at Purnell Center.<br><em>Reg: admission.cmu.edu/admitted</em></td>
+        <td><strong>Picture Yourself at Emerson</strong><br>Large-scale on-campus event.<br><em>Reg: admissions.emerson.edu</em></td>
+        <td><strong>PaceBound NYC</strong><br>Admitted student day (10am–2pm).<br><em>Reg: admission.pace.edu/register/PB3NYC</em></td>
+      </tr>
+      <tr>
+        <td class="date-cell">Daily<br>(thru Apr 26)</td>
+        <td><strong>Turn Tartan Drama</strong><br>1:15–2:15 PM ET. Meet at Purnell Center for tour + student panel.</td>
+        <td><strong>In-Person Tours</strong><br>Guided student tours available daily by appointment.<br><em>Reg: admissions.emerson.edu/portal</em></td>
+        <td><strong>Performing Arts Tours ☁️</strong><br>Specialized NYC facility tours (select dates).<br><em>Reg: admission.pace.edu/portal</em></td>
+      </tr>
+      <tr>
+        <td class="date-cell">April 14<br>(Tues)</td>
+        <td>Drama Performance: <em>Company</em> at Philip Chosky Theater (8:00 PM)</td>
+        <td>Virtual Webinar ☁️: AI's Role in Digital Strategy (6:00 PM)</td>
+        <td>Financial Aid Walk-ins ☁️: Virtual 1:1 sessions available via portal</td>
+      </tr>
+      <tr>
+        <td class="date-cell">April 15<br>(Wed)</td>
+        <td>Drama Performance: <em>Company</em> (8:00 PM)</td>
+        <td>Virtual Webinar ☁️: Theatre Education Student/Alumni Chat (6:00 PM)</td>
+        <td>Admitted Student Series: Check portal for evening department Q&A</td>
+      </tr>
+      <tr>
+        <td class="date-cell">April 21<br>(Tues)</td>
+        <td>CFA Academic Webinar ☁️: Drama-specific faculty Q&A<br><em>Access: Admitted Portal</em></td>
+        <td>Virtual Tours ☁️: Student-led live virtual campus walk-through</td>
+        <td>PaceBound Virtual ☁️: Sands Performing Arts Zoom Session (6:00 PM)</td>
+      </tr>
+      <tr>
+        <td class="date-cell">April 23<br>(Thurs)</td>
+        <td>Drama Performance: <em>The Little Prince</em> (8:00 PM — Rauh Studio)</td>
+        <td>Counselor Chats ☁️: 1:1 Zoom appointments available via portal</td>
+        <td>1:1 Appointments: Book a session with a Sands advisor</td>
+      </tr>
+      <tr>
+        <td class="date-cell">April 25<br>(Sat)</td>
+        <td>Drama Performance: <em>The Little Prince</em> (2:00 PM)</td>
+        <td>Student Takeovers: Check @emerson_admission Instagram</td>
+        <td><strong>NYC Virtual PaceBound ☁️</strong><br>10:00 AM – 2:00 PM<br><em>Best option for remote students</em></td>
+      </tr>
+      <tr>
+        <td class="date-cell">On-Demand ☁️</td>
+        <td>360° Tours: Interactive Purnell Center tour<br><em>cmu.edu/visit/campus-tours</em></td>
+        <td>Recorded Sessions: "Experience Emerson" videos on portal</td>
+        <td>Sands Showcase: Recorded student performances & facility reels</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="section-label" style="margin-top:2rem; border-radius: var(--radius);">Navigation & Registration Notes</div>
+  <div class="table-wrap" style="border-radius: 0 0 var(--radius) var(--radius); margin-top:0;">
+  <table>
+    <thead>
+      <tr>
+        <th class="th-cmu">Carnegie Mellon (Drama)</th>
+        <th class="th-emerson">Emerson College (Performing Arts)</th>
+        <th class="th-pace">Pace University (Sands College)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>Portal:</strong> All private links for faculty webinars are behind the "Now That I'm Admitted" login at <em>admission.cmu.edu/admitted</em>.<br><br>
+          <strong>Academic Webinars:</strong> Look under the "Turn Tartan Experience" tab for CFA-specific faculty Q&A sessions.<br><br>
+          <strong>CFA Day:</strong> School of Drama sessions typically run out of the Purnell Center for the Arts.
+        </td>
+        <td>
+          <strong>Event Hub:</strong> Use <em>admissions.emerson.edu/portal</em> to register for all "Picture Yourself" webinars and on-campus tours.<br><br>
+          <strong>1:1 Meetings:</strong> Request a counselor meeting through the "Connect with Counselor" link in your applicant portal.
+        </td>
+        <td>
+          <strong>Primary Hub:</strong> <em>pace.edu/admission-and-aid/admitted-students</em><br><br>
+          <strong>PaceBound Apr 25:</strong> The Virtual event is the most critical for remote students — includes full department breakdown for the Sands College of Performing Arts.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+</div><!-- end schedule -->
+
+</div><!-- end container -->
+
+<script>
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
